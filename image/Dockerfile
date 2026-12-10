@@ -16,7 +16,15 @@ FROM docker.io/library/alpine:3.22@sha256:5291449c3df73caf6ed85e649dec1b9e818b39
 # wireguard-tools-wg is `wg` alone: the init container of the resolver's pod
 # uses it to bring up the tunnel our own machines reach Unbound through
 # (deploy/wg-up.sh). The tunnel itself is the kernel's.
-RUN apk add --no-cache unbound dnssec-root drill wireguard-tools-wg \
+#
+# The base is pinned by digest, so that a build is reproducible; its own
+# packages are then brought up to date, so that a fix published since that
+# digest is in the image. Without this line, busybox, musl, OpenSSL and zlib
+# stayed as the base shipped them, and the first scan found 21 known
+# vulnerabilities, all fixed upstream. CI refuses an image with a HIGH or
+# CRITICAL one that has a fix (.github/workflows/image.yaml).
+RUN apk upgrade --no-cache \
+ && apk add --no-cache unbound dnssec-root drill wireguard-tools-wg \
  && install -d -o unbound -g unbound -m 0750 /var/lib/unbound
 
 # Alpine's unbound user. Unbound runs as it, with no capability: the pod lets

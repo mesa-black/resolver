@@ -11,7 +11,7 @@ set -eu
 
 CTX=${CTX:-mesa-black}
 # The resolver's own image, for `wg`. Same digest as in kustomization.yaml.
-IMG=ghcr.io/mesa-black/resolver@sha256:2b8229fd1cb9ab23ef529b80a00cd9b23c6cd0f90d66e240bdbb289eeff454af
+IMG=ghcr.io/mesa-black/resolver@sha256:fbbc8d88b07102c33bf764da3d2538fea4ab8b63d312343ca35956f5faba75a9
 
 if kubectl --context "$CTX" -n resolver get secret wireguard >/dev/null 2>&1; then
     echo "The Secret wireguard already exists; delete it first to change the key." >&2

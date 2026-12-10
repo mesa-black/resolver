@@ -1,0 +1,33 @@
+# Our own recursive resolver on the spoke: Unbound, validating DNSSEC, keeping
+# no log, reachable from inside the cluster only. Why we run one is said at the
+# top of unbound.conf.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: resolver
+resources:
+  - namespace.yaml
+  - deployment.yaml
+  - service.yaml
+  # Nothing in or out of the namespace but what is named there.
+  - networkpolicy.yaml
+# The configuration as a ConfigMap whose name carries a hash of its content:
+# changing unbound.conf changes the name, so the Deployment changes, and the
+# pod is replaced. Without the hash, a new configuration would sit unread until
+# the next restart.
+configMapGenerator:
+  - name: unbound
+    files:
+      - unbound.conf
+  # The tunnel: the script that brings it up and the list of machines allowed
+  # through it. The private key is not here: Secret `wireguard`, created by
+  # create-wireguard-secret.sh, never in Git.
+  - name: wireguard
+    files:
+      - wg-up.sh
+      - peers.conf
+images:
+  # Built by .github/workflows/image.yaml; the digest is changed by
+  # hand, in a reviewed commit.
+  - name: ghcr.io/mesa-black/resolver
+    newTag: da37e26ebaa3c3efd9a791224a9cf4ea4bd68ba2
+    digest: sha256:2b8229fd1cb9ab23ef529b80a00cd9b23c6cd0f90d66e240bdbb289eeff454af

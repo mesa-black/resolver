@@ -1,0 +1,14 @@
+# The resolver's stable address inside the cluster: resolver's ClusterIP, port
+# 53, in UDP and TCP (TCP for the large answers DNSSEC makes), to the pod's 53. ClusterIP only:
+# no node port, no load balancer, nothing reachable from the internet.
+apiVersion: v1
+kind: Service
+metadata:
+  name: unbound
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: unbound
+  ports:
+    - {name: dns-udp, port: 53, targetPort: dns-udp, protocol: UDP}
+    - {name: dns-tcp, port: 53, targetPort: dns-tcp, protocol: TCP}

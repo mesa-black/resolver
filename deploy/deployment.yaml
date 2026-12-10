@@ -1,0 +1,137 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: unbound
+  annotations:
+    mesa.black/description: "Unbound, recursive and validating. The configuration says why, and what it keeps: nothing."
+    mesa.black/repository: "https://github.com/mesa-black/resolver"
+spec:
+  # One replica: a handful of clients, and a resolver that restarts in a second.
+  replicas: 1
+  # Recreate, not RollingUpdate: the pod holds UDP port 51820 of the node
+  # (hostPort, for WireGuard), and two pods cannot hold the same port of the
+  # same node. With maxSurge 1 the new pod would wait forever for the old one to
+  # free it. So the old pod stops first, and the resolver is silent for the few
+  # seconds the new one takes to start.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: unbound
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: unbound
+    spec:
+      # The pod never talks to the Kubernetes API.
+      automountServiceAccountToken: false
+      # Who runs is said per container: the init container below must be root
+      # for its few lines; Unbound never is.
+      securityContext:
+        # The emptyDir below is made writable by Unbound's group.
+        fsGroup: 101
+        # Ports from 53 up may be bound without privilege, in this pod's own
+        # network namespace only: Unbound listens on 53 as an ordinary user,
+        # with no capability. One of the sysctls Kubernetes counts as safe.
+        sysctls:
+          - {name: net.ipv4.ip_unprivileged_port_start, value: "53"}
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # Brings up the WireGuard interface in the pod's network namespace and
+        # exits (wg-up.sh says why that is enough). Root, with one capability,
+        # NET_ADMIN, and nothing else: no other privilege, nothing writable.
+        - name: wg-up
+          image: ghcr.io/mesa-black/resolver
+          command: ["/bin/sh", "/etc/wireguard/wg-up.sh"]
+          securityContext:
+            runAsUser: 0
+            runAsNonRoot: false
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+              add: [NET_ADMIN]
+          volumeMounts:
+            - name: wireguard-config
+              mountPath: /etc/wireguard
+              readOnly: true
+            - name: wireguard-key
+              mountPath: /run/wireguard
+              readOnly: true
+      containers:
+        - name: unbound
+          image: ghcr.io/mesa-black/resolver
+          # The root trust anchor ships read-only in the image; Unbound wants a
+          # file it may rewrite when the root key rolls over (RFC 5011). It is
+          # copied into the emptyDir first, at every start: the image's copy is
+          # the reference, and a new image brings a newer one.
+          command: ["/bin/sh", "-c"]
+          args:
+            - cp /usr/share/dnssec-root/trusted-key.key /var/lib/unbound/root.key
+              && exec /usr/sbin/unbound -d -p -c /etc/unbound/unbound.conf
+          ports:
+            - {name: dns-udp, containerPort: 53, protocol: UDP}
+            - {name: dns-tcp, containerPort: 53, protocol: TCP}
+            # WireGuard, published on the node's own address. The listener is
+            # the kernel's, in this pod's network namespace; the port is
+            # declared on this container because an init container cannot
+            # publish one. A hostPort bypasses the host firewall (kube-proxy's DNAT
+            # comes before ufw), as
+            # Traefik's 443 does: that is what makes it reachable, and
+            # WireGuard answers nothing to a packet not signed by a listed peer.
+            - {name: wireguard, containerPort: 51820, hostPort: 51820, protocol: UDP}
+          # Listening is all a probe can check without asking the internet a
+          # question: a resolver is Ready when it accepts connections, whatever
+          # the root servers are doing. The port by number: by name (dns-tcp),
+          # the kubelet failed to resolve it once Unbound moved to 53
+          # ("strconv.Atoi: parsing \"dns-tcp\""), and the pod never became Ready.
+          readinessProbe:
+            tcpSocket:
+              port: 53
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: 53
+            periodSeconds: 20
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            # The caches are 16 + 32 MiB (unbound.conf), plus Unbound itself.
+            limits:
+              memory: 128Mi
+          securityContext:
+            runAsNonRoot: true
+            # Alpine's unbound user and group, as in the image.
+            runAsUser: 100
+            runAsGroup: 101
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: config
+              mountPath: /etc/unbound/unbound.conf
+              subPath: unbound.conf
+              readOnly: true
+            - name: state
+              mountPath: /var/lib/unbound
+      volumes:
+        - name: config
+          configMap:
+            name: unbound
+        # The trust anchor and nothing else. Lost with the pod, rebuilt from
+        # the image at the next start.
+        - name: state
+          emptyDir:
+            sizeLimit: 1Mi
+        - name: wireguard-config
+          configMap:
+            name: wireguard
+        # Readable by root only: the init container, and nothing that runs after.
+        - name: wireguard-key
+          secret:
+            secretName: wireguard
+            defaultMode: 0400

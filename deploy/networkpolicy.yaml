@@ -1,0 +1,95 @@
+# Who may ask the resolver, and whom it may ask.
+#
+# A NetworkPolicy is a firewall rule Kubernetes applies around pods (k3s
+# enforces it with its built-in kube-router). unbound.conf's access-control
+# says the same thing a second time, by something that is not the network.
+#
+# Ingress allowed: the kubelet's probes, WireGuard on UDP 51820 (our own
+# machines, wg-up.sh), and the pods labelled as clients of the resolver (for
+# now only the check pod, check.md).
+# Egress allowed: port 53, UDP and TCP, to public addresses, where the root,
+# TLD and authoritative servers are. Not the pod and service networks, not the
+# node, not the cloud metadata endpoint. Nothing else.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+spec:
+  # Every pod of the namespace, both directions: nothing unless allowed below.
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: clients-and-kubelet
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: unbound
+  policyTypes: [Ingress]
+  ingress:
+    # The kubelet's probes come from the node: its address, and the bridge's
+    # (cni0) through which it reaches the pods.
+    - from:
+        - ipBlock: {cidr: 164.132.255.21/32}
+        - ipBlock: {cidr: 10.42.0.1/32}
+      ports:
+        - {port: 53, protocol: TCP}
+    # WireGuard, from anywhere: our machines are wherever we are. What crosses
+    # this rule is encrypted, and WireGuard drops, without a word, any packet
+    # not from a peer listed in peers.conf. The queries inside the tunnel
+    # arrive on wg0, in the pod itself, and never cross this policy:
+    # access-control in unbound.conf is their filter.
+    - from:
+        - ipBlock: {cidr: 0.0.0.0/0}
+      ports:
+        - {port: 51820, protocol: UDP}
+    # Clients: any pod, in any namespace, that carries this label. Granting a
+    # pod the resolver is adding the label, in Git, where it is reviewed.
+    - from:
+        - namespaceSelector: {}
+          podSelector:
+            matchLabels:
+              mesa.black/resolver-client: "true"
+      ports:
+        - {port: 53, protocol: UDP}
+        - {port: 53, protocol: TCP}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: dns-out
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: unbound
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16, 127.0.0.0/8, 100.64.0.0/10, 164.132.255.21/32]
+      ports:
+        - {port: 53, protocol: UDP}
+        - {port: 53, protocol: TCP}
+---
+# The check pod (check.md) may ask the resolver, and nothing else: it gets no
+# other egress, so the answers it prints can only come from Unbound.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: check-to-unbound
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: resolver-check
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: unbound
+      ports:
+        - {port: 53, protocol: UDP}
+        - {port: 53, protocol: TCP}

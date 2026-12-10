@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: resolver
+  # Shown by Headlamp and `kubectl describe namespace`: where to read about what
+  # runs here, without knowing this repository exists.
+  annotations:
+    mesa.black/description: "Unbound, our own validating DNS resolver. Reserved to us: never exposed on the internet."
+    mesa.black/repository: "https://github.com/mesa-black/resolver"
+    mesa.black/docs: "https://github.com/mesa-black/resolver/blob/main/README.md"
+    mesa.black/deployment: "https://github.com/mesa-black/resolver/tree/main/deploy"

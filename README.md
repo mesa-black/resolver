@@ -51,14 +51,16 @@ One Kubernetes pod (k3s, single node, OVH, France), deployed by Argo CD from `de
 
 | Piece | What it does |
 |---|---|
-| `image/Dockerfile` | Alpine, `unbound`, `dnssec-root` (the root key), `drill` for the checks, `wg` for the tunnel. Built by CI, pinned by digest by hand: every lookup of ours goes through it |
+| `image/Dockerfile` | Alpine, `unbound`, `dnssec-root` (the root key), `drill` for the checks, `wg` for the tunnel; the base's packages brought up to date at each build. Built by CI, pinned by digest by hand: every lookup of ours goes through it |
+| `.github/workflows/image.yaml`, `scan.yaml` | Trivy refuses an image with a known HIGH or CRITICAL vulnerability that has a fix, before it is pushed; the deployed digest is scanned again every Monday, and a failed run is the alert |
 | Init container `wg-up` (`deploy/wg-up.sh`) | Root with one capability, `NET_ADMIN`, for a few lines: creates the WireGuard interface `wg0` in the pod's network namespace with `10.99.0.1`, loads the peers, exits. The interface is the kernel's and keeps working |
 | Container `unbound` | No root, no capability, read-only filesystem. Binds port 53 thanks to `net.ipv4.ip_unprivileged_port_start=53`, a sysctl that applies to the pod's own network namespace only |
 | `hostPort` UDP 51820 | WireGuard on the server's address. WireGuard answers nothing to a packet not signed by a listed peer |
 | `strategy: Recreate` | Two pods cannot hold the same host port: each change silences the resolver for a few seconds |
 | Service `ClusterIP` | For the cluster's own pods, labelled `mesa.black/resolver-client=true`. No public address |
 | NetworkPolicies | Default deny; in: the kubelet, WireGuard, labelled clients; out: port 53 of public addresses |
-| Secret `wireguard` | The server's private key, created by `deploy/create-wireguard-secret.sh`, never in Git |
+| Secret `wireguard` | The server's private key, created by `deploy/create-wireguard-secret.sh`, and one preshared key per peer, `psk.<its address>`, added by `deploy/add-preshared-key.sh`. Never in Git |
+| Preshared keys | WireGuard's handshake rests on X25519, which a quantum computer would break: a tunnel recorded today could be read then. A preshared key mixes a symmetric secret into it that such a computer does not break. `wg-up.sh` refuses to start if a listed peer has none |
 
 A client's side, for WireGuard (the tunnel carries the resolver's address and nothing
 else; the client's other traffic never touches the server):
@@ -72,9 +74,15 @@ DNS = 10.99.0.1
 [Peer]
 PublicKey = inbXlftb3l6i+R8A2a5H0ruNKfP4qdtFpdtxFTAtgX0=
 Endpoint = 164.132.255.21:51820
+PresharedKey = <this peer's preshared key, from add-preshared-key.sh>
 AllowedIPs = 10.99.0.1/32
 PersistentKeepalive = 25
 ```
+
+Adding a machine: generate its key pair on it (`wg genkey | tee key | wg pubkey`), add a
+`[Peer]` with its public key and the next address to `deploy/peers.conf`, run
+`deploy/add-preshared-key.sh <address>` (the key lands in the Secret and in the clipboard,
+printed nowhere), give the machine the configuration above with its own keys, commit.
 
 ## Checking it
 
@@ -90,6 +98,9 @@ and nothing else. Results on 2026-12-10, the same from the cluster and through t
 | `o-o.myaddr.l.google.com TXT` | the server's address, no `edns0-client-subnet` |
 | a pod without the client label | no answer (network policy) |
 | a WireGuard key not in `peers.conf` | no handshake |
+| a listed key without the preshared key (local test) | no handshake |
+| the server without a peer's preshared key (local test) | `wg-up` exits 1: the pod does not start |
+| the image before the first upgrade, through the CI gate | refused (21 known vulnerabilities, 10 HIGH, all fixed upstream) |
 
 ## License
 

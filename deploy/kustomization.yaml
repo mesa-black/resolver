@@ -29,5 +29,5 @@ images:
   # Built by .github/workflows/image.yaml; the digest is changed by
   # hand, in a reviewed commit.
   - name: ghcr.io/mesa-black/resolver
-    newTag: 30a7fb27a9ee3b46e76be359e8d356a308504cbb
-    digest: sha256:fbbc8d88b07102c33bf764da3d2538fea4ab8b63d312343ca35956f5faba75a9
+    newTag: 2a177f5b3c2a55d8325e187afda3f5f726df6cf8
+    digest: sha256:ba477a941f33f1feff535ea8d16b4a4f406e6382df2faaadb8680572f400a38c

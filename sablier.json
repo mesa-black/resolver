@@ -1,0 +1,60 @@
+{
+    "project": "resolver",
+    "_regime": "BlackMesa's own DNS resolver, for its own machines: no service to the public, no accounts, no personal data kept. No framework of its own applies to its cryptography: the general regime.",
+    "regime": "general",
+    "jurisdiction": "FR",
+    "_probe": "Nothing to probe from outside on purpose: the resolver answers no one on the internet, and WireGuard answers nothing to a packet not signed by a listed peer.",
+    "probe": [],
+    "_rules": "The five rules this repository enforces, stated here so that the signature on this declaration covers them: 1. it blocks nothing; 2. it checks DNSSEC; 3. it keeps nothing (no query log, no client address); 4. it passes nothing of ours on (no EDNS Client Subnet, QNAME minimisation); 5. it answers us alone (WireGuard peers listed by public key, each with a preshared key; pods labelled in Git). Each is a line of deploy/unbound.conf or of the network policies; README.md says why.",
+    "_lifetimes": "Declared by the owner on 10 December 2026.",
+    "default_lifetime_years": 0,
+    "_exclude": "The inventory itself, which names algorithms on every page, and the OpenTimestamps proofs.",
+    "exclude": [
+        "audit/*",
+        "*.ots"
+    ],
+    "_signing": "The key expected for this repository's reports and for the endorsement of this declaration. Its public halves live here, so changing it is a commit somebody reads; its private halves live in ~/.sablier and never enter the repository.",
+    "signing_public_key": "9f5wjS46Qm4tXpT4tkFcBxV+FgrQdECcwOOalEyiduY=",
+    "signing_public_key_pq": "-----BEGIN PUBLIC KEY-----\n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\nBj3bvP4v\n-----END PUBLIC KEY-----\n",
+    "domains": {
+        "WireGuard tunnel": {
+            "paths": [
+                "deploy/wg-up.sh",
+                "deploy/peers.conf",
+                "deploy/create-wireguard-secret.sh",
+                "deploy/add-preshared-key.sh"
+            ],
+            "lifetime_years": 5,
+            "note": "The tunnel carries our DNS queries, which tell what our machines visit. WireGuard's cryptography is the kernel's, not in these files: X25519 for the handshake, ChaCha20-Poly1305 for the data, BLAKE2s for hashing, and a 256-bit preshared key per peer mixed into the handshake, so that a tunnel recorded today stays closed to a quantum computer that would break X25519. The private keys and preshared keys live in a Kubernetes Secret and on each peer, never in this repository; peers.conf holds public keys only. Five years: how long what our queries reveal could still matter.",
+            "declared_by": "Jérôme Nadaud",
+            "declared_on": "2026-12-10"
+        },
+        "resolver": {
+            "paths": [
+                "deploy/unbound.conf",
+                "deploy/deployment.yaml",
+                "deploy/service.yaml",
+                "deploy/networkpolicy.yaml",
+                "deploy/namespace.yaml",
+                "deploy/kustomization.yaml",
+                "deploy/check.md",
+                "README.md"
+            ],
+            "lifetime_years": 0,
+            "note": "Unbound encrypts nothing and keeps nothing secret: it checks DNSSEC signatures (RSA, ECDSA, Ed25519, as each zone signs) up to the root key, which is public, and keeps a cache in memory only. Its integrity matters now, at each answer; no confidentiality to keep over time.",
+            "declared_by": "Jérôme Nadaud",
+            "declared_on": "2026-12-10"
+        },
+        "image and CI": {
+            "paths": [
+                "image/*",
+                ".github/*",
+                "Makefile"
+            ],
+            "lifetime_years": 0,
+            "note": "The CI builds the image and pushes it to ghcr.io with the run's own token (GITHUB_TOKEN), which expires with the run. No secret in these files.",
+            "declared_by": "Jérôme Nadaud",
+            "declared_on": "2026-12-10"
+        }
+    }
+}

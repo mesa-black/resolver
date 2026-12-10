@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sablier — resolver</title>
+<style>:root{--ink:#16181d;--muted:#5d6470;--paper:#fbfaf8;--line:#e5e2dc;--bad:#a3281f;--warn:#9a5b10;--ok:#1d6b4f;--cool:#2a4c7d;--sand:#c8a44a}
+@media (prefers-color-scheme:dark){:root{--ink:#e8e6e1;--muted:#9aa0aa;--paper:#14161a;--line:#2b2f36;
+    --bad:#e0685c;--warn:#d69a4a;--ok:#5fbb92;--cool:#7aa2d8}
+    /* The browser's own link blue reads badly on the dark paper: the
+       warm orange of the warnings instead. */
+    a{color:var(--warn)}}
+*{box-sizing:border-box}
+body{margin:0;padding:2.5rem 1.25rem 4rem;background:var(--paper);color:var(--ink);
+     font:15px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+     max-width:52rem;margin-inline:auto}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap;
+       border-bottom:2px solid var(--ink);padding-bottom:.6rem;margin-bottom:2rem}
+.build{font-weight:400;font-size:.62em;letter-spacing:.04em;opacity:.55;vertical-align:.12em}
+.brand{font-weight:700;letter-spacing:.22em;font-size:.95rem}
+.meta{color:var(--muted);font-size:.82rem}
+.headline{font-size:1.5rem;line-height:1.32;font-weight:500;margin:0 0 .8rem;text-wrap:balance}
+.sub{color:var(--muted);margin:0 0 2.4rem;font-size:.92rem}
+h2{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+   margin:2.6rem 0 1rem;font-weight:600}
+.count{background:var(--ink);color:var(--paper);border-radius:2px;padding:.05em .45em;font-size:.9em;letter-spacing:0}
+.timeline .chart{position:relative;border-left:1px solid var(--line);padding:1.8rem 0 .4rem}
+.mark{position:absolute;top:0;bottom:0;border-left:1px dashed var(--muted);padding-left:.4rem}
+.mark.expiry{border-left:2px solid var(--bad)}
+.mark span{font-size:.68rem;color:var(--muted);line-height:1.2;display:block}
+.mark.expiry span{color:var(--bad)}
+.row{display:grid;grid-template-columns:9rem 1fr 4rem;gap:.6rem;align-items:center;margin:.35rem 0}
+.lbl{font-size:.8rem;color:var(--muted);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track{background:#00000008;height:14px;border-radius:2px;position:relative}
+.bar{height:100%;background:var(--cool);border-radius:2px}
+.bar.over{background:var(--bad)}
+.yrs{font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.legend{font-size:.8rem;color:var(--muted);margin:.8rem 0 0}
+.crossings{margin-top:1.4rem;border-top:1px solid var(--line);padding-top:.9rem}
+.crossings h3{margin:0 0 .5rem;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.crossings ul{margin:0;padding-left:1.1rem;font-size:.88rem}
+.crossings li{margin:.2rem 0}
+.crossings li.past{color:var(--bad)}
+article{border-top:1px solid var(--line);padding:1rem 0}
+article h3{margin:0 0 .3rem;font-size:1rem;font-weight:600;display:flex;gap:.55rem;align-items:baseline;flex-wrap:wrap}
+.dom{font-weight:400;color:var(--muted);font-size:.82rem}
+.conf{font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--warn);border:1px solid currentColor;border-radius:2px;padding:.05em .35em}
+.loc{font-family:ui-monospace,Menlo,monospace;font-size:.76rem;color:var(--muted)}
+pre{font-family:ui-monospace,Menlo,monospace;font-size:.76rem;background:#00000006;border:1px solid var(--line);
+    border-radius:2px;padding:.5rem .6rem;overflow-x:auto;margin:.5rem 0}
+article p{margin:.4rem 0 0}
+.detail{color:var(--muted)}
+.fix{margin-top:.5rem;font-size:.85rem}
+.fix span{font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ok);margin-right:.4rem}
+.verdict.compromised h2 .count,.verdict.urgent h2 .count{background:var(--bad)}
+.verdict.migrate h2 .count{background:var(--warn)}
+.absences{margin-top:1.2rem}
+code{word-break:break-all}
+.blind{border:1px solid var(--line);border-radius:3px;padding:1.1rem 1.3rem;margin-top:3rem;background:#00000004}
+.blind h2{margin-top:0}
+.blind ul{margin:0;padding-left:1.1rem}
+.blind li{margin-bottom:.4rem}
+.blind p{color:var(--muted);font-size:.85rem;margin:.9rem 0 0}
+.about{border-left:2px solid var(--sand);padding:.1rem 0 .1rem 1rem;margin:0 0 2rem;
+       color:var(--muted);font-size:.88rem;line-height:1.55;
+       text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+@media (max-width:34rem){.about{text-align:left;hyphens:manual}}
+.about strong{color:var(--ink)}
+.stale{color:var(--warn)}
+.projection{border:1px solid var(--warn);color:var(--warn);border-radius:3px;
+            padding:.6rem .85rem;margin:0 0 1.4rem;font-size:.86rem}
+.imported{border:1px solid var(--cool);color:var(--cool);border-radius:3px;
+          padding:.6rem .85rem;margin:0 0 1.4rem;font-size:.86rem}
+.probe{border-top:1px solid var(--line);padding:.9rem 0}
+.probe h3{margin:0 0 .5rem;font-family:ui-monospace,Menlo,monospace;font-size:.85rem;font-weight:600}
+.probe dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.35rem 1.2rem}
+.probe dt{font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.probe dd{margin:0 0 .3rem;font-size:.88rem;font-variant-numeric:tabular-nums}
+.probe-notes{margin:.7rem 0 0;padding-left:1.1rem;font-size:.82rem;color:var(--warn)}
+.summary details{border-top:1px solid var(--line);padding:.6rem 0}
+.summary summary{cursor:pointer;font-size:.92rem}
+.summary .dom{margin-left:.4rem}
+.files{margin:.6rem 0 0;padding-left:1.1rem;font-family:ui-monospace,Menlo,monospace;font-size:.74rem;color:var(--muted)}
+.seal{margin-top:2.6rem;border-top:1px solid var(--line);padding-top:1.1rem}
+.seal dl,.probe dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.35rem 1.2rem}
+.seal dt{font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.seal dd{margin:0 0 .3rem;font-size:.84rem;word-break:break-all}
+.seal code{font-family:var(--mono,ui-monospace,Menlo,monospace);font-size:.82em}
+.seal-sky{display:flex;flex-wrap:wrap;align-items:center;gap:.9rem 1.3rem;margin:1.3rem 0 0}
+.seal-sky svg{flex:none;width:13rem;height:13rem}
+.seal-sky figcaption{flex:1 1 17rem;font-size:.8rem;color:var(--muted)}
+.seal-sky strong{color:var(--ink,inherit);font-size:.95rem;letter-spacing:.03em}
+.seal-sky-label{font-size:.68rem;letter-spacing:.09em;text-transform:uppercase}
+.seal-sky code{word-break:break-all}
+.seal-caveat{border-left:2px solid var(--warn);padding-left:.9rem;color:var(--warn);
+             font-size:.84rem;margin:.9rem 0 0;text-align:justify;hyphens:auto}
+.fp{margin-top:.8rem;font-size:.84rem}
+.fp summary{cursor:pointer;color:var(--muted)}
+.fp summary code{font-size:.92em}
+.fp p{margin:.7rem 0 .2rem}
+.fp-lead{color:var(--muted)}
+.fp-cli{color:var(--muted)}
+.fp-legend{border:1px solid var(--line);border-radius:3px;padding:1.1rem 1.3rem;margin-top:2.6rem;font-size:.86rem}
+.fp-legend h2{margin-top:0}
+.fp-legend p{margin:.8rem 0 .2rem}
+.fp-legend pre{margin:.5rem 0}
+pre.recipe{white-space:pre;overflow-x:auto;line-height:1.5}
+.fp-note{color:var(--muted)}
+.verdict.accepted .count{background:var(--muted)}
+article.accepted h3{opacity:.85}
+.plan{margin-top:3rem;border-top:2px solid var(--ink);padding-top:1.2rem}
+.plan ol{margin:1.4rem 0 0;padding-left:0;list-style:none;counter-reset:step}
+.plan li{counter-increment:step;position:relative;padding:0 0 1.5rem 2.6rem;border-top:1px solid var(--line);padding-top:1.1rem}
+.plan li::before{content:counter(step);position:absolute;left:0;top:1rem;
+                 font-variant-numeric:tabular-nums;font-size:.95rem;font-weight:700;color:var(--sand)}
+.plan h3{margin:0 0 .35rem;font-size:1.02rem;font-weight:600}
+.plan p{margin:0;text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+.share{margin:1.4rem 0 .3rem!important}
+.share a{display:inline-block;border:1px solid var(--accent-line,var(--ink));border-radius:3px;
+         padding:.45rem .9rem;text-decoration:none;color:var(--ink);font-size:.88rem}
+.share a:hover{background:var(--ink);color:var(--paper)}
+.share-note{color:var(--muted);font-size:.78rem;margin:0!important}
+@media (max-width:34rem){.plan p{text-align:left;hyphens:manual}}
+.share-text{margin:.5rem 0 0}
+.share-text summary{color:var(--muted);font-size:.78rem;cursor:pointer}
+.share-text pre{white-space:pre-wrap;font-size:.8rem;background:#00000008;
+                border-radius:3px;padding:.7rem .9rem;margin:.5rem 0 0;
+                user-select:all;-webkit-user-select:all}
+@media print{.share,.share-note,.share-text,.footer-pdf{display:none}}
+footer{margin-top:3rem;border-top:1px solid var(--line);padding-top:1rem;color:var(--muted);font-size:.8rem}
+
+/* Print, and therefore PDF. The palette is forced back to light: a
+   report printed on a dark ground wastes ink and is unreadable on
+   paper, and the viewer's theme must not follow the file to the
+   printer. */
+@page{margin:18mm 15mm}
+@media print{
+    :root{--ink:#16181d;--muted:#55595f;--paper:#fff;--line:#d9d6d0;
+          --bad:#8f241c;--warn:#8a5210;--ok:#1a5f46;--cool:#2a4c7d;--sand:#bb9a45}
+    body{max-width:none;margin:0;padding:0;font-size:10.5pt;background:#fff}
+    header{border-bottom-width:1.5pt}
+    .headline{font-size:1.25rem}
+    section,article,details,.probe{break-inside:avoid}
+    h2{break-after:avoid}
+    .timeline,.probes,.blind{break-inside:avoid}
+    .blind{background:none}
+    /* At 10.5pt the label column is too narrow and the names run
+       into the bars: give them room, not a smaller size. */
+    .row{grid-template-columns:11.5rem 1fr 3.4rem;gap:.5rem}
+    .lbl{font-size:.74rem}
+    .summary details{display:block}
+    .summary details>summary{list-style:none}
+    .files{display:none}
+    /* Paper has no disclosure triangle, so a closed <details>
+       prints as a dead question. Unfold them — the browser that
+       makes the PDF is also told to open them, because this
+       pseudo-element is recent and the export must not depend on
+       which Chrome the machine happens to have. The acceptance
+       block is dropped per finding: the legend carries one, and
+       the command line below it carries the fingerprint. */
+    details::details-content{content-visibility:visible;block-size:auto}
+    .fp,.fp-legend{break-inside:avoid}
+    .fp summary{list-style:none}
+    .fp pre{display:none}
+    pre{white-space:pre-wrap;word-break:break-word}
+    footer{break-before:avoid}
+}</style></head>
+<body>
+<header>
+  <div class="brand">SABLIER <span class="build">0.19.0</span></div>
+  <div class="meta">resolver · 10/12/2026 02:31 UTC · 19 archivos leídos · análisis en 98 ms</div>
+</header>
+
+<div class="about"><strong>Lo post-cuántico, en tres frases.</strong> La criptografía que protege hoy la web se apoya en problemas fáciles en un sentido e inviables en el otro: multiplicar dos números primos grandes es inmediato, recuperar esos factores llevaría miles de años. Un computador cuántico suficientemente grande hace posible ese camino de vuelta: RSA y las curvas elípticas, es decir casi todo lo que cifra y firma hoy, caen de golpe, y el tamaño de las claves no cambia nada. La criptografía <em>post-cuántica</em> son los algoritmos diseñados para resistir a esa máquina, normalizados en 2024 (ML-KEM para el cifrado, ML-DSA para la firma); el cifrado simétrico, AES y ChaCha20, no está amenazado.</div>
+<div class="about"><strong>Sablier</strong> inventaría la criptografía de un proyecto y la confronta con un dato que ninguna herramienta posee: <em>cuánto tiempo debe permanecer confidencial cada dato</em>. Un dato cifrado hoy con RSA o con una curva elíptica, y que debe seguir siendo secreto más allá de la caducidad de esos algoritmos, <em>ya está perdido</em>: un adversario captura ahora lo que descifrará después, y la migración solo protegerá lo que venga tras ella.<br><br>Por eso este informe distingue lo que se recolecta (el cifrado) de lo que no (las firmas), deja en paz la criptografía simétrica, y separa los problemas de hoy —MD5, SHA-1— del plazo cuántico.</div>
+
+
+
+<p class="headline">Ningún dato cuya duración de confidencialidad supere la caducidad de los algoritmos que lo protegen.</p>
+<p class="sub">0 hallazgos retenidos sobre el conjunto analizado. Fecha de caducidad empleada: <strong>2035</strong> — es el plazo reglamentario, no una predicción de ruptura criptográfica. Plazo verificado con sus fuentes el 30/09/2026.</p>
+
+
+
+
+<section class="blind"><h2>Lo que este informe no ha mirado</h2><ul><li>la criptografía de sus servicios gestionados —base de datos, almacenamiento de objetos, terminación TLS en un intermediario— no aparece en ningún archivo de este repositorio</li><li>lo que realmente se negocia en ejecución, para cualquier host no declarado en la sección de sonda</li><li>las claves custodiadas en un HSM o en un proveedor</li><li>la vida real de los datos: viene de su declaración, no del código; un dominio no declarado se calcula con una duración por defecto de 0 años</li><li>El horizonte de explotación del sistema no está declarado: el cálculo supone que deja de escribir datos hoy. Es la lectura optimista: un servicio todavía en producción dentro de diez años producirá diez años más de datos que proteger. Añada `service_until` a la declaración.</li><li>Caducidad empleada: 2035, según NIST IR 8547. Otro marco —institucional, defensa— da otra fecha: véase `regime` en la declaración.</li><li>Las sumas de control (CRC32, Adler-32) solo se señalan junto a un token, un enlace o un secreto. Un dígito de control de Luhn o un módulo escritos a mano nunca: nada los distingue de un cálculo ordinario, y un código que acepta un número por su dígito de control no aparece aquí.</li><li>Los archivos binarios (imágenes, fuentes, archivos comprimidos) se leen enteros hasta 8 MiB (8.388.608 bytes) — los más grandes no se leen en absoluto —, y solo en busca de tres señales verificables: un bloque de clave, bytes después del final de la imagen, una extensión que miente sobre el contenido. Un mensaje oculto en los bits de una imagen no se detecta aquí, y no se pretende lo contrario.</li><li>Los archivos YAML de configuración se leen como texto, no se interpretan: un algoritmo definido por un parámetro, por un archivo importado o por una variable de entorno no se ve aquí.</li><li>En Go, crypto/tls y crypto/x509 eligen casi toda la criptografía de un servicio sin una llamada que leer: las suites y los grupos que acuerda un saludo, el algoritmo con que se firma un certificado. Aquí solo se recoge lo que el código fija por su nombre; la sonda dice lo que un servidor negocia realmente.</li></ul>
+            <p>Un inventario que no dice lo que no ha mirado no es un inventario.</p></section><section class="blind absences"><h2>Lo que buscó y no encontró</h2><p class="legend">Cada línea es un resultado, no un silencio: un detector abrió esos archivos y no sacó nada de ellos. La cifra está ahí para que juzgue el alcance de la frase en lugar de creerla.</p><ul><li>19 archivo(s) leído(s): ninguna clave privada, ningún certificado, ningún almacén de claves en el árbol versionado.</li><li>2 configuración(es) de servidor web leída(s): ningún cifrado ni versión de protocolo declarados.</li><li>11 script(s) y Dockerfile leído(s): ningún comando criptográfico.</li></ul></section>
+
+<section class="plan">
+  <h2>Qué hacer, y en qué orden</h2>
+  <p class="legend">Un inventario que no concluye nada acaba archivado. Aquí está el arbitraje, y el orden importa tanto como la lista.</p>
+  <ol><li><h3>Nada urgente, y eso también es un resultado</h3><p>Ningún dato de larga duración está expuesto a la recolección y nada está roto hoy. No hacer nada es aquí la decisión correcta: sustituir criptografía que aguanta cuesta tiempo, introduce riesgo y no mejora nada.</p></li><li><h3>Volver a poner este informe en el calendario</h3><p>La ventana se cierra sola: la fecha de caducidad no se mueve (2035), pero cada año que pasa acerca sus datos a esa línea. Un dominio conforme hoy con una duración de nueve años dejará de serlo el año que viene. Basta con repetir el análisis una vez al año, y comprobar de paso que el plazo reglamentario no se ha movido.</p></li></ol>
+  <p class="share" id="partager"><a href="threema://compose?text=Sablier%200.19.0%20%E2%80%94%20inventario%20criptogr%C3%A1fico%20de%20resolver%20%2810%2F12%2F2026%2002%3A31%20UTC%29%0A%0ANing%C3%BAn%20dato%20cuya%20duraci%C3%B3n%20de%20confidencialidad%20supere%20la%20caducidad%20de%20los%20algoritmos%20que%20lo%20protegen.%0A%0A0%20hallazgos%20retenidos.%20Fecha%20de%20caducidad%20empleada%3A%202035.%0APrimera%20acci%C3%B3n%3A%20Nada%20urgente%2C%20y%20eso%20tambi%C3%A9n%20es%20un%20resultado.%0A%0AHuella%20de%20los%20hallazgos%0A5821b0af8f49e7b9dc1c53ca2dbe7fef3749ce655769309fd6b996970e7f7b14%0A%0AHuella%20de%20las%20claves%20que%20la%20firmaron%0A3B3F%20ED35%20B55E%2092B8%20943F%20CBF7%20E0DB%20861A%0A%0AEstas%20dos%20l%C3%ADneas%20son%20lo%20que%20este%20mensaje%20sirve%20para%20establecer%3A%20el%20informe%20y%20su%20firma%20pueden%20llegar%20por%20cualquier%20ruta%2C%20es%20este%20canal%20el%20que%20prueba%20qui%C3%A9n%20habla.%20Para%20comprobar%2C%20con%20el%20archivo%20.sig%20depositado%20junto%20al%20informe%3A%0Asablier%20verify%20report.html.sig%20--fingerprint%3D%22%3Cla%20segunda%20l%C3%ADnea%3E%22%0A%0AEl%20cielo%20de%20estas%20claves%20se%20llama%20Zumufia%20Mivaris%3A%20la%20p%C3%A1gina%20firmada%20lo%20dibuja%20bajo%20su%20sello%2C%20y%20%C2%ABsablier%20verify%C2%BB%20lo%20nombra.%20Otro%20nombre%20son%20otras%20claves%3B%20el%20mismo%20nombre%20es%20un%20indicio%2C%20no%20una%20prueba.%20La%20prueba%20es%20la%20huella%20de%20arriba.%0A%0AFecha%20atestiguada%20el%2010%2F12%2F2026%2002%3A31%20UTC%20por%20Asseco%20Data%20Systems%20S.A.">Enviar el resumen por Threema</a></p>
+  <p class="share-note">Abre Threema en un teléfono donde la aplicación esté instalada. En un ordenador el esquema no suele estar registrado y el navegador rechaza el enlace: copie el texto de abajo. No se envía nada a terceros.</p>
+  <details class="share-text"><summary>Ver el texto que enviaría</summary><pre>Sablier 0.19.0 — inventario criptográfico de resolver (10/12/2026 02:31 UTC)
+
+Ningún dato cuya duración de confidencialidad supere la caducidad de los algoritmos que lo protegen.
+
+0 hallazgos retenidos. Fecha de caducidad empleada: 2035.
+Primera acción: Nada urgente, y eso también es un resultado.
+
+Huella de los hallazgos
+5821b0af8f49e7b9dc1c53ca2dbe7fef3749ce655769309fd6b996970e7f7b14
+
+Huella de las claves que la firmaron
+3B3F ED35 B55E 92B8 943F CBF7 E0DB 861A
+
+Estas dos líneas son lo que este mensaje sirve para establecer: el informe y su firma pueden llegar por cualquier ruta, es este canal el que prueba quién habla. Para comprobar, con el archivo .sig depositado junto al informe:
+sablier verify report.html.sig --fingerprint=&quot;&lt;la segunda línea&gt;&quot;
+
+El cielo de estas claves se llama Zumufia Mivaris: la página firmada lo dibuja bajo su sello, y «sablier verify» lo nombra. Otro nombre son otras claves; el mismo nombre es un indicio, no una prueba. La prueba es la huella de arriba.
+
+Fecha atestiguada el 10/12/2026 02:31 UTC por Asseco Data Systems S.A.</pre></details>
+</section>
+
+
+<section class="seal"><h2>Huella y firma</h2><dl class="probe-facts"><div><dt>huella de los hallazgos</dt><dd><code>5821b0af8f49e7b9dc1c53ca2dbe7fef3749ce655769309fd6b996970e7f7b14</code></dd></div><div><dt>firmado el</dt><dd>Ed25519 + ML-DSA-65 · 10/12/2026 02:31</dd></div><div><dt>clave pública</dt><dd><code>9f5wjS46Qm4tXpT4…</code></dd></div><div><dt>firma de la página</dt><dd><code>report.html.page.sig</code></dd></div><div><dt>fecha atestiguada</dt><dd>10/12/2026 02:31 UTC · Asseco Data Systems S.A.</dd></div><div><dt>anclaje Bitcoin</dt><dd>pendiente · enviado a alice.btc.calendar.opentimestamps.org, bob.btc.calendar.opentimestamps.org, finney.calendar.eternitywall.com, btc.calendar.catallaxy.com el 10/12/2026 02:31 UTC, completo en unas horas</dd></div></dl><p class="legend">La huella cubre los hallazgos, no este archivo: dos renderizados del mismo inventario, en dos idiomas, dan el mismo valor.</p><p class="seal-caveat">Este informe lleva dos firmas: Ed25519, verificable en cualquier parte, y ML-DSA-65, que resiste a los algoritmos cuánticos conocidos. Ninguna sustituye a la otra: es la hibridación que pide la ANSSI, aplicada al propio documento.</p><p class="legend">Lo que el sellado de tiempo establece: la huella anterior existía en esa fecha, según un tercero sin interés alguno en estas conclusiones. Ninguna firma de este informe puede probarlo, porque la fecha que lleva sale del reloj de la máquina que firmó. Su límite: el token está firmado con RSA-4096, que este mismo informe clasifica como vulnerable al cuántico — es una prueba para un litigio en los próximos años, no para 2040.</p><p class="legend">La fecha se comprueba sin esta herramienta, con el token depositado junto al informe:</p><pre class="recipe"># 1. el almacén de certificados de su openssl, donde esté
+O=$(openssl version -d | sed &#039;s/.*&quot;\(.*\)&quot;/\1/&#039;)
+for f in &quot;$O/cert.pem&quot; &quot;$O/certs/ca-certificates.crt&quot; /etc/ssl/ca-bundle.pem; do
+  [ -f &quot;$f&quot; ] &amp;&amp; CA=&quot;$f&quot; &amp;&amp; break
+done
+
+# 2. la cadena que el testigo ya lleva, extraída para entregarla explícitamente
+openssl ts -reply -in report.html.tsr -token_out -out token.der
+openssl pkcs7 -inform DER -in token.der -print_certs -out chain.pem
+
+# 3. la verificación
+openssl ts -verify -digest 5821b0af8f49e7b9dc1c53ca2dbe7fef3749ce655769309fd6b996970e7f7b14 -in report.html.tsr -CAfile &quot;$CA&quot; -untrusted chain.pem</pre><p class="legend">Tres pasos en lugar de una línea, y cada uno repara una suposición falsa. La ruta del almacén de certificados no es la misma de un sistema a otro: el comando que se lee en todas partes, `-CAfile /etc/ssl/certs/ca-certificates.crt`, falla en Fedora, Rocky y openSUSE, donde ese archivo no existe. Y el testigo lleva su cadena completa, pero LibreSSL — el openssl que viene con macOS — no la lee y responde `unable to get local issuer certificate`: entregarla con `-untrusted` no cambia nada en los demás casos y resuelve ese. Verificado tal cual en Debian, Ubuntu, Alpine, Fedora, Rocky, openSUSE y en macOS con los dos openssl.</p><p class="legend">La misma huella se presentó a otras autoridades, en otras jurisdicciones. Cada una firmó su propio testigo sin saber nada de las demás, y cada una fija un límite independiente: la fecha defendible sin confiar en un solo operador es la más tardía de esta lista, así que falsificar la más antigua ya no basta para desligar este documento de una fecha.</p><ul class="legend"><li>10/12/2026 02:31 UTC, por GlobalSign nv-sa — testigo en report.html.2.tsr, verificable con la misma receta.</li><li>10/12/2026 02:31 UTC, por DigiCert — testigo en report.html.3.tsr, verificable con la misma receta.</li></ul><p class="legend">Lo que el anclaje establecerá: que la huella anterior existía a más tardar en un bloque de la cadena Bitcoin, sin autoridad a la que creer. Mientras la transacción de los calendarios no esté en un bloque, el archivo solo dice qué calendarios consultar; sablier verify lo completa entonces, y desde ese momento la prueba ya no los necesita.</p><p class="legend">Se verifica sin ninguna autoridad, con la prueba depositada junto al informe:</p><pre class="recipe">ots verify -d 5821b0af8f49e7b9dc1c53ca2dbe7fef3749ce655769309fd6b996970e7f7b14 report.html.ots</pre><p class="legend">El cliente oficial (pip install opentimestamps-client) toma la cabecera del bloque de un nodo Bitcoin propio. sablier verify la toma de dos exploradores públicos que deben coincidir, y comprueba él mismo la prueba de trabajo de la cabecera en lugar de creerles; en una máquina sin red, la cabecera se pasa a mano con --block-header.</p><p class="legend">Lo que la firma garantiza: la lista de lo que se encontró — cada algoritmo, el archivo donde se encontró, el veredicto que recibió. No depende de cómo está maquetada esta página ni del idioma en que está escrita: el mismo análisis se verifica en francés, inglés o español. La página tiene su propia firma, en el archivo report.html.page.sig depositado junto a ella. Esa se calcula sobre una huella del archivo — cambie un solo carácter y la huella cambia por completo —, así que si se modifica un solo carácter de esta página, un veredicto, una fecha, una coma, la verificación falla. Lo que ninguna de las dos puede impedir: quien tiene la clave de firma puede firmar otra página. Saber qué clave es la buena es el tema del párrafo siguiente. Un solo comando verifica las dos: <code>sablier verify report.html.sig --declare=sablier.json</code></p><p class="legend">Lo que las firmas establecen: la lista y la página fueron firmadas por la clave que designa la declaración. Lo que ata esa clave a alguien no es esta página — es el historial del archivo que la declara, donde cualquier cambio de clave es un commit fechado que cualquiera puede leer.</p><figure class="seal-sky"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" role="img" aria-label="Zumufia Mivaris"><defs><radialGradient id="sky-night" gradientUnits="userSpaceOnUse" cx="500" cy="420" r="750"><stop offset="0" stop-color="#16204a"/><stop offset="1" stop-color="#05060f"/></radialGradient></defs><rect width="1000" height="1000" rx="4" fill="url(#sky-night)"/><g fill="#cfd8ff"><circle cx="115.2" cy="634.8" r="1.3" opacity="0.24"/><circle cx="99.6" cy="724.6" r="1.3" opacity="0.24"/><circle cx="29.3" cy="142.6" r="0.9" opacity="0.14"/><circle cx="459.0" cy="337.9" r="0.9" opacity="0.14"/><circle cx="427.7" cy="591.8" r="0.9" opacity="0.14"/><circle cx="41.0" cy="29.3" r="1.7" opacity="0.34"/><circle cx="236.3" cy="720.7" r="1.7" opacity="0.34"/><circle cx="5.9" cy="380.9" r="1.7" opacity="0.34"/><circle cx="591.8" cy="576.2" r="1.3" opacity="0.24"/><circle cx="630.9" cy="541.0" r="0.9" opacity="0.14"/><circle cx="736.3" cy="810.5" r="1.3" opacity="0.24"/><circle cx="748.0" cy="302.7" r="0.9" opacity="0.14"/><circle cx="209.0" cy="181.6" r="1.3" opacity="0.24"/><circle cx="68.4" cy="298.8" r="1.3" opacity="0.24"/><circle cx="810.5" cy="193.4" r="0.9" opacity="0.14"/><circle cx="697.3" cy="232.4" r="1.7" opacity="0.34"/><circle cx="959.0" cy="462.9" r="1.7" opacity="0.34"/><circle cx="232.4" cy="111.3" r="1.3" opacity="0.24"/><circle cx="486.3" cy="357.4" r="1.7" opacity="0.34"/><circle cx="877.0" cy="205.1" r="1.3" opacity="0.24"/><circle cx="853.5" cy="595.7" r="1.7" opacity="0.34"/><circle cx="744.1" cy="494.1" r="1.3" opacity="0.24"/><circle cx="267.6" cy="330.1" r="1.3" opacity="0.24"/><circle cx="9.8" cy="896.5" r="1.3" opacity="0.24"/><circle cx="478.5" cy="990.2" r="1.3" opacity="0.24"/><circle cx="517.6" cy="404.3" r="0.9" opacity="0.14"/><circle cx="959.0" cy="802.7" r="1.3" opacity="0.24"/><circle cx="541.0" cy="677.7" r="1.3" opacity="0.24"/><circle cx="783.2" cy="44.9" r="1.7" opacity="0.34"/><circle cx="974.6" cy="857.4" r="0.9" opacity="0.14"/><circle cx="466.8" cy="283.2" r="1.3" opacity="0.24"/><circle cx="373.0" cy="287.1" r="1.7" opacity="0.34"/><circle cx="580.1" cy="947.3" r="0.9" opacity="0.14"/><circle cx="275.4" cy="712.9" r="1.7" opacity="0.34"/><circle cx="244.1" cy="877.0" r="0.9" opacity="0.14"/><circle cx="287.1" cy="353.5" r="0.9" opacity="0.14"/><circle cx="310.5" cy="5.9" r="1.7" opacity="0.34"/><circle cx="556.6" cy="5.9" r="0.9" opacity="0.14"/><circle cx="181.6" cy="584.0" r="1.3" opacity="0.24"/><circle cx="150.4" cy="107.4" r="0.9" opacity="0.14"/></g><g fill="#e8ecff" stroke="#e8ecff" stroke-width="15.0" stroke-linecap="round"><line x1="274.5" y1="222.3" x2="688.9" y2="502.7"/><line x1="274.5" y1="222.3" x2="823.0" y2="368.6"/><line x1="823.0" y1="368.6" x2="554.8" y2="685.5"/><line x1="688.9" y1="502.7" x2="420.8" y2="271.1"/><line x1="554.8" y1="685.5" x2="445.2" y2="588.0"/><line x1="420.8" y1="271.1" x2="579.2" y2="368.6"/><line x1="445.2" y1="588.0" x2="579.2" y2="368.6"/><circle cx="274.5" cy="222.3" r="18.0" stroke="none"/><circle cx="688.9" cy="502.7" r="23.0" stroke="none"/><circle cx="823.0" cy="368.6" r="13.5" stroke="none"/><circle cx="554.8" cy="685.5" r="18.0" stroke="none"/><circle cx="420.8" cy="271.1" r="18.0" stroke="none"/><circle cx="445.2" cy="588.0" r="23.0" stroke="none"/><circle cx="579.2" cy="368.6" r="13.5" stroke="none"/></g><g fill="url(#sky-night)" stroke="url(#sky-night)" stroke-width="6.6" stroke-linecap="round"><line x1="274.5" y1="222.3" x2="688.9" y2="502.7"/><line x1="274.5" y1="222.3" x2="823.0" y2="368.6"/><line x1="823.0" y1="368.6" x2="554.8" y2="685.5"/><line x1="688.9" y1="502.7" x2="420.8" y2="271.1"/><line x1="554.8" y1="685.5" x2="445.2" y2="588.0"/><line x1="420.8" y1="271.1" x2="579.2" y2="368.6"/><line x1="445.2" y1="588.0" x2="579.2" y2="368.6"/><circle cx="274.5" cy="222.3" r="13.8" stroke="none"/><circle cx="688.9" cy="502.7" r="18.8" stroke="none"/><circle cx="823.0" cy="368.6" r="9.3" stroke="none"/><circle cx="554.8" cy="685.5" r="13.8" stroke="none"/><circle cx="420.8" cy="271.1" r="13.8" stroke="none"/><circle cx="445.2" cy="588.0" r="18.8" stroke="none"/><circle cx="579.2" cy="368.6" r="9.3" stroke="none"/></g><g fill="#e8ecff" stroke="#e8ecff" stroke-width="4.2" stroke-linecap="round"><path d="M260.7 222.3H288.3M274.5 208.5V236.1"/><circle cx="688.9" cy="502.7" r="18.8" stroke="none"/><circle cx="823.0" cy="368.6" r="3.3" stroke="none"/><path d="M541.0 685.5H568.6M554.8 671.7V699.3"/><circle cx="420.8" cy="271.1" r="13.8" stroke="none"/><path d="M426.4 588.0H464.0M445.2 569.2V606.8"/></g><text x="500" y="935" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="34" letter-spacing="10" fill="#e8ecff">ZUMUFIA MIVARIS</text></svg><figcaption><span class="seal-sky-label">cielo de las claves</span> <strong>Zumufia Mivaris</strong><br>Un dibujo y un nombre inventado, derivados ambos de las claves. Las mismas claves dibujan siempre el mismo cielo, y otras claves uno sin relación: un informe de la mano habitual se reconoce de un vistazo. Es otra vista de la huella de las claves (3B3F ED35 B55E 92B8 943F CBF7 E0DB 861A) y no prueba nada más que ella: una página dibuja su propio cielo. Sirve para advertir un cambio; la huella recibida por otro canal sigue siendo la comprobación.<br>El hash completo de las claves, para dibujar este cielo con otra herramienta (Stellar lee esta línea): <code>SHA256:Oz/tNbVekriUP8v34NuGGpm+0QKcrfFLiDFsGtOWlgA</code></figcaption></figure></section>
+<footer>Sablier no guarda nada y no depende de nada. Para este informe, de esta máquina no salió nada más que: la huella de los hallazgos — 32 bytes, en una solicitud de unos 70, nunca el código ni los hallazgos mismos — hacia las autoridades de sellado de tiempo (Asseco Data Systems S.A, GlobalSign nv-sa, DigiCert); una huella de esa huella, mezclada con un número aleatorio (32 bytes), hacia los calendarios OpenTimestamps (alice.btc.calendar.opentimestamps.org, bob.btc.calendar.opentimestamps.org, finney.calendar.eternitywall.com, btc.calendar.catallaxy.com). Este archivo no carga ningún recurso externo: puede leerse sin conexión y reenviarse tal cual — <a href="#partager">por Threema</a><span class="footer-pdf">, o <a href="report.pdf">en PDF</a></span>.</footer>
+</body></html>

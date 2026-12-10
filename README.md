@@ -104,6 +104,30 @@ and nothing else. Results on 2026-12-10, the same from the cluster and through t
 | the server without a peer's preshared key (local test) | `wg-up` exits 1: the pod does not start |
 | the image before the first upgrade, through the CI gate | refused (21 known vulnerabilities, 10 HIGH, all fixed upstream) |
 
+## Signed, and dated
+
+The rules are only worth something if anyone can check, later, what they said and when.
+
+- [`sablier.json`](sablier.json) declares this repository to [Sablier](https://github.com/mesa-black/sablier):
+  the five rules, the cryptography in play (WireGuard's X25519, ChaCha20-Poly1305, BLAKE2s and
+  preshared keys; Unbound's DNSSEC checks) and how long each part must stay confidential. Its
+  signature, [`sablier.json.sig`](sablier.json.sig), is by this repository's key (Ed25519 and
+  ML-DSA-65); the public halves are in `sablier.json`.
+- [`audit/`](audit/) holds the cryptographic inventory, signed with the same key, dated by three
+  timestamp authorities in three jurisdictions (Certum, GlobalSign, DigiCert) and anchored in
+  Bitcoin through OpenTimestamps: [PDF](audit/report.pdf) ([English](audit/en/report.pdf),
+  [español](audit/es/report.pdf)). Sablier reads code; the cryptography here is the kernel's
+  and Unbound's, so the inventory finds nothing to report in these files and says what it cannot
+  see — the declaration is where that cryptography is written down.
+- Each file that states a rule — `deploy/unbound.conf`, `deploy/networkpolicy.yaml`,
+  `deploy/peers.conf`, `deploy/wg-up.sh` — has an OpenTimestamps proof beside it, `<file>.ots`:
+  this exact content existed at that Bitcoin block. `make rules` anchors them again at each
+  change of rule; `make anchor` completes the proofs a few hours later.
+
+To check: `sablier verify audit/report.html.sig --declare=sablier.json`,
+`sablier verify sablier.json.sig --declare=sablier.json`, and
+`sablier anchor deploy/unbound.conf.ots` (or any OpenTimestamps client) for a rule.
+
 ## License
 
 MIT, see [LICENSE](LICENSE). Unbound itself is BSD-licensed, by NLnet Labs.

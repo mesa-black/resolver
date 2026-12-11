@@ -23,6 +23,11 @@ jobs:
     permissions:
       contents: read
       packages: write
+      # The provenance attestation: a token to ask Sigstore for a signing
+      # certificate in this run's name, and the right to store the result.
+      id-token: write
+      attestations: write
+      artifact-metadata: write
     steps:
       -
         name: Checkout
@@ -75,6 +80,18 @@ jobs:
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.description=Unbound, BlackMesa's own validating DNS resolver, reserved to its own machines
+      -
+        # A signed statement beside the image: this digest was built by this
+        # workflow, from this commit of this repository (SLSA build
+        # provenance, in-toto). Signed through Sigstore with the run's own
+        # identity, so there is no key to keep or lose. Anybody checks it:
+        # gh attestation verify oci://ghcr.io/mesa-black/resolver@sha256:… --owner mesa-black
+        name: Attest the build's provenance
+        uses: actions/attest@v4
+        with:
+          subject-name: ghcr.io/mesa-black/resolver
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
       -
         name: Digest to pin
         run: echo "ghcr.io/mesa-black/resolver:${{ github.sha }}@${{ steps.build.outputs.digest }}" >> "$GITHUB_STEP_SUMMARY"

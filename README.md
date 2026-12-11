@@ -60,7 +60,7 @@ One Kubernetes pod (k3s, single node, OVH, France), deployed by Argo CD from `de
 | `strategy: Recreate` | Two pods cannot hold the same host port: each change silences the resolver for a few seconds |
 | Service `ClusterIP` | For the cluster's own pods, labelled `mesa.black/resolver-client=true`. No public address |
 | NetworkPolicies | Default deny; in: the kubelet, WireGuard, labelled clients; out: port 53 of public addresses |
-| Secret `wireguard` | The server's private key, created by `deploy/create-wireguard-secret.sh`, and one preshared key per peer, `psk.<its address>`, added by `deploy/add-preshared-key.sh`. Never in Git |
+| Secret `wireguard` | The server's private key, created by `deploy/create-wireguard-secret.sh`, and one preshared key per peer, `psk.<its address>`, added by `deploy/add-preshared-key.sh`. Never in Git. Mounted with the script and the peers in one directory, `/etc/wireguard`: on the server, `wg` may read keys there and nowhere else (an AppArmor profile, by all evidence; a key under `/run/wireguard` stopped the resolver after a reboot on 2026-12-11) |
 | Preshared keys | WireGuard's handshake rests on X25519, which a quantum computer would break: a tunnel recorded today could be read then. A preshared key mixes a symmetric secret into it that such a computer does not break. `wg-up.sh` refuses to start if a listed peer has none |
 
 A client's side, for WireGuard (the tunnel carries the resolver's address and nothing

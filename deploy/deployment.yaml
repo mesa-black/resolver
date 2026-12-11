@@ -53,11 +53,12 @@ spec:
               drop: [ALL]
               add: [NET_ADMIN]
           volumeMounts:
-            - name: wireguard-config
+            # Script, peers and keys in one directory, /etc/wireguard: on the
+            # server, an AppArmor profile lets `wg` read keys there and nowhere
+            # else (a key under /run/wireguard was refused after a reboot on
+            # 2026-12-11: "fopen: Permission denied").
+            - name: wireguard
               mountPath: /etc/wireguard
-              readOnly: true
-            - name: wireguard-key
-              mountPath: /run/wireguard
               readOnly: true
       containers:
         - name: unbound
@@ -127,11 +128,14 @@ spec:
         - name: state
           emptyDir:
             sizeLimit: 1Mi
-        - name: wireguard-config
-          configMap:
-            name: wireguard
-        # Readable by root only: the init container, and nothing that runs after.
-        - name: wireguard-key
-          secret:
-            secretName: wireguard
+        # The script and the peers (ConfigMap), and the keys (Secret), in one
+        # directory. Readable by root only: the init container, and nothing that
+        # runs after.
+        - name: wireguard
+          projected:
             defaultMode: 0400
+            sources:
+              - configMap:
+                  name: wireguard
+              - secret:
+                  name: wireguard

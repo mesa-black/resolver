@@ -15,7 +15,7 @@ ip link del wg0 2>/dev/null || true
 ip link add wg0 type wireguard
 # The private key comes from the Secret `wireguard` (create-wireguard-secret.sh),
 # read from a file and never passed on a command line.
-wg set wg0 listen-port 51820 private-key /run/wireguard/private.key
+wg set wg0 listen-port 51820 private-key /etc/wireguard/private.key
 wg addconf wg0 /etc/wireguard/peers.conf
 
 # Each peer's preshared key, from the same Secret (psk.<its address>). The
@@ -25,7 +25,7 @@ wg addconf wg0 /etc/wireguard/peers.conf
 # paper). No peer without one: a missing key stops the pod here.
 awk '/^PublicKey/ {k=$3} /^AllowedIPs/ {split($3, a, "/"); print k, a[1]}' /etc/wireguard/peers.conf |
 while read -r key address; do
-    psk=/run/wireguard/psk.$address
+    psk=/etc/wireguard/psk.$address
     if [ ! -s "$psk" ]; then
         echo "no preshared key for $address ($psk): run add-preshared-key.sh $address" >&2
         exit 1

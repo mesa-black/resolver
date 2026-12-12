@@ -1,12 +1,12 @@
 # Scans the image that runs, the digest pinned in deploy/kustomization.yaml,
-# every Monday and whenever that pin changes. An image that passed at build
-# time can be found vulnerable a week later; a failed run is the alert (GitHub
+# every morning and whenever that pin changes. An image that passed at build
+# time can be found vulnerable the next day; a failed run is the alert (GitHub
 # mails it), and the answer is a rebuild and a new pin.
 name: scan
 
 on:
   schedule:
-    - cron: "23 5 * * 1"
+    - cron: "23 5 * * *"
   push:
     branches: [main]
     paths:

@@ -15,7 +15,7 @@ BT 0 g /F2 15.0 Tf 56.00 769.89 Td (Audit report — resolver) Tj ET
 0.85 G 0.4 w 56.00 745.19 m 539.28 745.19 l S
 BT 0 g /F1 9.5 Tf 56.00 739.19 Td (Audit report) Tj ET
 BT 0 g /F2 11.5 Tf 56.00 710.08 Td (resolver) Tj ET
-BT 0 g /F1 9.5 Tf 56.00 690.21 Td (Cryptographic exposure and confidentiality lifetimes · 10/12/2026 02:31 UTC) Tj ET
+BT 0 g /F1 9.5 Tf 56.00 690.21 Td (Cryptographic exposure and confidentiality lifetimes · 14/12/2026 23:18 UTC) Tj ET
 BT 0 g /F2 11.5 Tf 56.00 661.10 Td (Contents) Tj ET
 BT 0 g /F1 9.5 Tf 56.00 641.23 Td (-) Tj ET
 BT 0 g /F1 9.5 Tf 70.00 641.23 Td (Subject and scope) Tj ET
@@ -51,11 +51,11 @@ BT 0 g /F1 9.5 Tf 206.00 388.82 Td ([to be completed]) Tj ET
 BT 0 g /F2 9.5 Tf 56.00 373.71 Td (Scope analysed) Tj ET
 BT 0 g /F1 9.5 Tf 206.00 373.71 Td (.) Tj ET
 BT 0 g /F2 9.5 Tf 56.00 358.60 Td (Date of analysis) Tj ET
-BT 0 g /F1 9.5 Tf 206.00 358.60 Td (10/12/2026 02:31 UTC) Tj ET
+BT 0 g /F1 9.5 Tf 206.00 358.60 Td (14/12/2026 23:18 UTC) Tj ET
 BT 0 g /F2 9.5 Tf 56.00 343.49 Td (Volume examined) Tj ET
 BT 0 g /F1 9.5 Tf 206.00 343.49 Td (19 files read) Tj ET
 BT 0 g /F2 9.5 Tf 56.00 328.38 Td (Tool) Tj ET
-BT 0 g /F1 9.5 Tf 206.00 328.38 Td (Sablier 0.19.0) Tj ET
+BT 0 g /F1 9.5 Tf 206.00 328.38 Td (Sablier 0.20.0) Tj ET
 BT 0 g /F2 9.5 Tf 56.00 313.27 Td (Command run) Tj ET
 BT 0 g /F1 9.5 Tf 206.00 313.27 Td (/sablier/bin/sablier scan . --out=audit/en/report.html --audit=audit/en/audit.html) Tj ET
 BT 0 g /F1 9.5 Tf 206.00 300.16 Td (--pdf=audit/en/report.pdf --lang=en --sign=/keys/resolver.key) Tj ET
@@ -72,7 +72,7 @@ BT 0 g /F1 9.5 Tf 56.00 130.30 Td (The inventory is then crossed with how long e
 BT 0 g /F1 9.5 Tf 56.00 117.19 Td (inequality \(2015\), simplified:) Tj ET
 BT 0 g /F1 9.5 Tf 56.00 99.08 Td (year of the analysis + declared confidentiality lifetime > expiry of the algorithm  =>  the data already emitted is) Tj ET
 BT 0 g /F1 9.5 Tf 56.00 85.97 Td (exposed, and migrating does not repair it) Tj ET
-BT 0.45 g /F1 7.5 Tf 56.00 38.00 Td (Audit report · resolver · Sablier 0.19.0 · 1/6) Tj ET
+BT 0.45 g /F1 7.5 Tf 56.00 38.00 Td (Audit report · resolver · Sablier 0.20.0 · 1/6) Tj ET
 
 endstream
 endobj
@@ -143,7 +143,7 @@ BT 0 g /F1 8.5 Tf 297.64 136.04 Td (Initial public draft, November 2024. Table 2
 BT 0 g /F1 8.5 Tf 297.64 124.31 Td (at 112 bits of security are deprecated after 2030; RSA,) Tj ET
 BT 0 g /F1 8.5 Tf 297.64 112.58 Td (ECDSA and EdDSA are disallowed after 2035 at every level.) Tj ET
 0.85 G 0.4 w 56.00 97.85 m 539.28 97.85 l S
-BT 0.45 g /F1 7.5 Tf 56.00 38.00 Td (Audit report · resolver · Sablier 0.19.0 · 2/6) Tj ET
+BT 0.45 g /F1 7.5 Tf 56.00 38.00 Td (Audit report · resolver · Sablier 0.20.0 · 2/6) Tj ET
 
 endstream
 endobj
@@ -219,7 +219,7 @@ BT 0 g /F1 8.5 Tf 297.64 142.66 Td (stale between releases and still reads as cu
 BT 0 g /F1 8.5 Tf 297.64 130.93 Td (taken on 2026-10-08 from the list ENISA publishes.) Tj ET
 0.85 G 0.4 w 56.00 116.20 m 539.28 116.20 l S
 BT 0 g /F1 9.5 Tf 56.00 104.20 Td (Expiry used for this report: 2035. Deadlines verified against their sources on 30/09/2026.) Tj ET
-BT 0.45 g /F1 7.5 Tf 56.00 38.00 Td (Audit report · resolver · Sablier 0.19.0 · 3/6) Tj ET
+BT 0.45 g /F1 7.5 Tf 56.00 38.00 Td (Audit report · resolver · Sablier 0.20.0 · 3/6) Tj ET
 
 endstream
 endobj
@@ -315,7 +315,7 @@ BT 0 g /F1 8.5 Tf 345.97 123.32 Td (keep over time.) Tj ET
 BT 0 g /F1 8.5 Tf 442.62 275.81 Td (Jérôme Nadaud ·) Tj ET
 BT 0 g /F1 8.5 Tf 442.62 264.08 Td (2026-12-10) Tj ET
 0.85 G 0.4 w 56.00 108.59 m 539.28 108.59 l S
-BT 0.45 g /F1 7.5 Tf 56.00 38.00 Td (Audit report · resolver · Sablier 0.19.0 · 4/6) Tj ET
+BT 0.45 g /F1 7.5 Tf 56.00 38.00 Td (Audit report · resolver · Sablier 0.20.0 · 4/6) Tj ET
 
 endstream
 endobj
@@ -387,7 +387,7 @@ BT 0 g /F1 9.5 Tf 206.00 140.03 Td (transition.) Tj ET
 BT 0 g /F2 11.5 Tf 56.00 109.92 Td (10. Integrity of this document) Tj ET
 BT 0 g /F1 9.5 Tf 56.00 90.05 Td (The digest covers the findings, not this file: two renderings of the same inventory, in two languages, give the same) Tj ET
 BT 0 g /F1 9.5 Tf 56.00 76.94 Td (value.) Tj ET
-BT 0.45 g /F1 7.5 Tf 56.00 38.00 Td (Audit report · resolver · Sablier 0.19.0 · 5/6) Tj ET
+BT 0.45 g /F1 7.5 Tf 56.00 38.00 Td (Audit report · resolver · Sablier 0.20.0 · 5/6) Tj ET
 
 endstream
 endobj
@@ -395,7 +395,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 15 0 R /F2 16 0 R /F3 17 0 R >> >> /Contents 14 0 R >>
 endobj
 14 0 obj
-<< /Length 4182 >>
+<< /Length 4974 >>
 stream
 BT 0 g /F2 9.5 Tf 56.00 785.89 Td (findings digest) Tj ET
 BT 0 g /F1 9.5 Tf 206.00 785.89 Td (5821b0af8f49e7b9dc1c53ca2dbe7fef3749ce655769309fd6b996970e7f7b14) Tj ET
@@ -410,30 +410,35 @@ BT 0 g /F1 9.5 Tf 56.00 700.34 Td (these conclusions. No signature on this repor
 BT 0 g /F1 9.5 Tf 56.00 687.23 Td (the machine that signed. Its limit: the token is signed with RSA-4096, which this report itself classes as quantum) Tj ET
 BT 0 g /F1 9.5 Tf 56.00 674.12 Td (vulnerable — it is evidence for a dispute in the next few years, not for 2040.) Tj ET
 BT 0 g /F2 9.5 Tf 56.00 656.01 Td (Bitcoin anchoring) Tj ET
-BT 0 g /F1 9.5 Tf 206.00 656.01 Td (pending · submitted to alice.btc.calendar.opentimestamps.org,) Tj ET
-BT 0 g /F1 9.5 Tf 206.00 642.90 Td (bob.btc.calendar.opentimestamps.org, finney.calendar.eternitywall.com,) Tj ET
-BT 0 g /F1 9.5 Tf 206.00 629.79 Td (btc.calendar.catallaxy.com on 10/12/2026 02:31 UTC, completes within a few) Tj ET
-BT 0 g /F1 9.5 Tf 206.00 616.68 Td (hours) Tj ET
-BT 0 g /F1 9.5 Tf 56.00 597.57 Td (What the anchoring will establish: that the digest above existed no later than a block of the Bitcoin chain, with no) Tj ET
-BT 0 g /F1 9.5 Tf 56.00 584.46 Td (authority to believe. Until the calendars' transaction is in a block, the file only says which calendars to ask; sablier) Tj ET
-BT 0 g /F1 9.5 Tf 56.00 571.35 Td (verify completes it then, and from that moment the proof needs nothing from them.) Tj ET
-BT 0 g /F1 9.5 Tf 56.00 553.24 Td (Checked without any authority, with the proof filed beside the report: ots verify -d) Tj ET
-BT 0 g /F1 9.5 Tf 56.00 540.13 Td (5821b0af8f49e7b9dc1c53ca2dbe7fef3749ce655769309fd6b996970e7f7b14 report.html.ots) Tj ET
-BT 0 g /F1 9.5 Tf 56.00 522.02 Td (The official client \(pip install opentimestamps-client\) takes the block header from a Bitcoin node of your own.) Tj ET
-BT 0 g /F1 9.5 Tf 56.00 508.91 Td (sablier verify takes it from two public explorers that must agree, and checks the header's proof of work itself rather) Tj ET
-BT 0 g /F1 9.5 Tf 56.00 495.80 Td (than believing them; on a machine with no network, the header is passed by hand with --block-header.) Tj ET
-BT 0 g /F1 9.5 Tf 56.00 477.69 Td (This report carries two signatures: Ed25519, verifiable anywhere, and ML-DSA-65, which resists the known) Tj ET
-BT 0 g /F1 9.5 Tf 56.00 464.58 Td (quantum algorithms. Neither replaces the other — it is the hybridation ANSSI asks for, applied to the document) Tj ET
-BT 0 g /F1 9.5 Tf 56.00 451.47 Td (itself.) Tj ET
-BT 0 g /F1 9.5 Tf 56.00 433.36 Td (Verification by a third party: sablier verify report.html.sig --declare=sablier.json) Tj ET
-BT 0 g /F1 9.5 Tf 56.00 415.25 Td (This document has its own signature, in the file audit.html.page.sig filed beside it. It is made from a fingerprint of) Tj ET
-BT 0 g /F1 9.5 Tf 56.00 402.14 Td (the file — change one character and the fingerprint changes completely — so if a single character of this document) Tj ET
-BT 0 g /F1 9.5 Tf 56.00 389.03 Td (is changed, checking it fails. The PDF, when one was made, has its own beside it in the same way. To check it:) Tj ET
-BT 0 g /F1 9.5 Tf 56.00 375.92 Td (sablier verify audit.html.page.sig --declare=sablier.json) Tj ET
-BT 0 g /F2 10.0 Tf 56.00 346.81 Td (Auditor's statement) Tj ET
-BT 0 g /F1 9.5 Tf 56.00 329.01 Td (No auditor's statement was supplied. One must be written, dated and signed before this document is put before a) Tj ET
-BT 0 g /F1 9.5 Tf 56.00 315.90 Td (third party.) Tj ET
-BT 0.45 g /F1 7.5 Tf 56.00 38.00 Td (Audit report · resolver · Sablier 0.19.0 · 6/6) Tj ET
+BT 0 g /F1 9.5 Tf 206.00 656.01 Td (block 979500 · 10/12/2026 03:34 UTC) Tj ET
+BT 0 g /F1 9.5 Tf 56.00 636.90 Td (What the anchoring establishes: the digest above existed no later than that block of the Bitcoin chain, which) Tj ET
+BT 0 g /F1 9.5 Tf 56.00 623.79 Td (thousands of independent machines hold. Nobody has to be believed: the proof is a chain of SHA-256 operations) Tj ET
+BT 0 g /F1 9.5 Tf 56.00 610.68 Td (from the digest to the block's merkle root, checked without this tool and without any certificate. Its limits: it proves) Tj ET
+BT 0 g /F1 9.5 Tf 56.00 597.57 Td (when, not who — that is the signature's job. Against a quantum computer, the proof itself is hashes only \(SHA-256,) Tj ET
+BT 0 g /F1 9.5 Tf 56.00 584.46 Td (sometimes RIPEMD-160\), which Grover's algorithm weakens without breaking, so it does not expire like the) Tj ET
+BT 0 g /F1 9.5 Tf 56.00 571.35 Td (tokens' RSA; whether the Bitcoin chain keeps its consensus through that transition is outside what the proof can) Tj ET
+BT 0 g /F1 9.5 Tf 56.00 558.24 Td (say.) Tj ET
+BT 0 g /F1 9.5 Tf 56.00 540.13 Td (Checked without any authority, with the proof filed beside the report: ots verify -d) Tj ET
+BT 0 g /F1 9.5 Tf 56.00 527.02 Td (5821b0af8f49e7b9dc1c53ca2dbe7fef3749ce655769309fd6b996970e7f7b14 report.html.ots) Tj ET
+BT 0 g /F1 9.5 Tf 56.00 508.91 Td (The official client \(pip install opentimestamps-client\) takes the block header from a Bitcoin node of your own.) Tj ET
+BT 0 g /F1 9.5 Tf 56.00 495.80 Td (sablier verify takes it from two public explorers that must agree, and checks the header's proof of work itself rather) Tj ET
+BT 0 g /F1 9.5 Tf 56.00 482.69 Td (than believing them; on a machine with no network, the header is passed by hand with --block-header.) Tj ET
+BT 0 g /F1 9.5 Tf 56.00 464.58 Td (This date is earlier than the report's \(14/12/2026 23:18 UTC\), and that is not an inconsistency: the findings have) Tj ET
+BT 0 g /F1 9.5 Tf 56.00 451.47 Td (not moved since, so the original signature and the original token are both kept. Only the rendering changed. The) Tj ET
+BT 0 g /F1 9.5 Tf 56.00 438.36 Td (earliest attestation is the one that carries weight — re-signing and re-attesting on every run would destroy the) Tj ET
+BT 0 g /F1 9.5 Tf 56.00 425.25 Td (antecedence it establishes, for no new information at all.) Tj ET
+BT 0 g /F1 9.5 Tf 56.00 407.14 Td (This report carries two signatures: Ed25519, verifiable anywhere, and ML-DSA-65, which resists the known) Tj ET
+BT 0 g /F1 9.5 Tf 56.00 394.03 Td (quantum algorithms. Neither replaces the other — it is the hybridation ANSSI asks for, applied to the document) Tj ET
+BT 0 g /F1 9.5 Tf 56.00 380.92 Td (itself.) Tj ET
+BT 0 g /F1 9.5 Tf 56.00 362.81 Td (Verification by a third party: sablier verify report.html.sig --declare=sablier.json) Tj ET
+BT 0 g /F1 9.5 Tf 56.00 344.70 Td (This document has its own signature, in the file audit.html.page.sig filed beside it. It is made from a fingerprint of) Tj ET
+BT 0 g /F1 9.5 Tf 56.00 331.59 Td (the file — change one character and the fingerprint changes completely — so if a single character of this document) Tj ET
+BT 0 g /F1 9.5 Tf 56.00 318.48 Td (is changed, checking it fails. The PDF, when one was made, has its own beside it in the same way. To check it:) Tj ET
+BT 0 g /F1 9.5 Tf 56.00 305.37 Td (sablier verify audit.html.page.sig --declare=sablier.json) Tj ET
+BT 0 g /F2 10.0 Tf 56.00 276.26 Td (Auditor's statement) Tj ET
+BT 0 g /F1 9.5 Tf 56.00 258.46 Td (No auditor's statement was supplied. One must be written, dated and signed before this document is put before a) Tj ET
+BT 0 g /F1 9.5 Tf 56.00 245.35 Td (third party.) Tj ET
+BT 0.45 g /F1 7.5 Tf 56.00 38.00 Td (Audit report · resolver · Sablier 0.20.0 · 6/6) Tj ET
 
 endstream
 endobj
@@ -447,7 +452,7 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>
 endobj
 18 0 obj
-<< /Title (Audit report — resolver) /Producer (Sablier 0.19.0) /CreationDate (D:20261210023120) >>
+<< /Title (Audit report — resolver) /Producer (Sablier 0.20.0) /CreationDate (D:20261214231817) >>
 endobj
 xref
 0 19
@@ -466,12 +471,12 @@ xref
 0000023432 00000 n 
 0000029012 00000 n 
 0000029169 00000 n 
-0000033403 00000 n 
-0000033501 00000 n 
-0000033604 00000 n 
-0000033700 00000 n 
+0000034195 00000 n 
+0000034293 00000 n 
+0000034396 00000 n 
+0000034492 00000 n 
 trailer
 << /Size 19 /Root 1 0 R /Info 18 0 R >>
 startxref
-33815
+34607
 %%EOF

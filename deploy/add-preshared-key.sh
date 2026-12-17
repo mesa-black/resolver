@@ -11,7 +11,7 @@ set -eu
 address=${1:?usage: add-preshared-key.sh <peer address, e.g. 10.99.0.2>}
 CTX=${CTX:-mesa-black}
 # The resolver's own image, for `wg`. Same digest as in kustomization.yaml.
-IMG=ghcr.io/mesa-black/resolver@sha256:ba477a941f33f1feff535ea8d16b4a4f406e6382df2faaadb8680572f400a38c
+IMG=ghcr.io/mesa-black/resolver@sha256:dcba3466a9c2288c8cde4c0e20e3a72334d8f9fb136e5c3212fc90ca666818e0
 
 psk=$(podman run --rm --entrypoint wg "$IMG" genpsk)
 b64=$(printf '%s' "$psk" | base64)
